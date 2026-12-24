@@ -1,0 +1,17 @@
+[
+  {
+    "id": "date-es",
+    "prompt": "Extrae la fecha de la frase: «La reunión será el 7 de marzo de 2031». Responde únicamente con la fecha en formato AAAA-MM-DD.",
+    "exact": "2031-03-07"
+  },
+  {
+    "id": "date-de",
+    "prompt": "Entnimm dem Satz das Datum: «Die Ausstellung beginnt am 19. November 2032.» Antworte nur mit dem Datum im Format JJJJ-MM-TT.",
+    "exact": "2032-11-19"
+  },
+  {
+    "id": "date-fr",
+    "prompt": "Extrais la date de la phrase : « Le concert aura lieu le 4 août 2033. » Réponds uniquement avec la date au format AAAA-MM-JJ.",
+    "exact": "2033-08-04"
+  }
+]
