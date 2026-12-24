@@ -1,7 +1,13 @@
+import io
 import json
+import subprocess
+import sys
+import tempfile
 import threading
 import unittest
+from contextlib import redirect_stdout
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 from unittest.mock import patch
 
 import race
@@ -35,6 +41,50 @@ class Tests(unittest.TestCase):
             data = race.run(race.DEMO, self.tasks, demo=True)
         self.assertEqual(sum(r['passed'] for r in data), 3)
         self.assertTrue(all('answer' not in r and r['seconds'] is None for r in data))
+
+    def test_fail_on_miss_demo_exit_codes(self):
+        for flags, expected in (([], 0), (['--fail-on-miss'], 1)):
+            with self.subTest(flags=flags), tempfile.TemporaryDirectory() as tmp:
+                report = Path(tmp) / 'report.json'
+                result = subprocess.run(
+                    [sys.executable, str(race.DEFAULT.with_name('race.py')),
+                     '--demo', '--out', str(report), *flags],
+                    capture_output=True, text=True, check=False)
+                self.assertEqual(result.returncode, expected, result.stderr)
+                self.assertEqual(len(json.loads(report.read_text())['results']), 6)
+                self.assertIn('DEMO', result.stdout)
+
+    def test_fail_on_miss_all_pass(self):
+        with patch('sys.argv', ['race.py', 'model', '--fail-on-miss']), \
+                patch('race.generate', side_effect=[(answer, 0.1, 1) for answer in
+                      ('14', '{"count":3,"city":"Torino"}', 'Lisbon 12 May')]), \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(race.main(), 0)
+
+    def test_fail_on_miss_request_error_takes_precedence(self):
+        with patch('sys.argv', ['race.py', 'model', '--fail-on-miss']), \
+                patch('race.generate', side_effect=[('wrong', 0.1, 1),
+                      OSError('offline'), ('Lisbon 12 May', 0.1, 1)]), \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(race.main(), 2)
+
+    def test_fail_on_miss_invalid_arguments_exit_two(self):
+        result = subprocess.run(
+            [sys.executable, str(race.DEFAULT.with_name('race.py')), '--fail-on-miss'],
+            capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('Give model names', result.stderr)
+
+    def test_fail_on_miss_report_error_takes_precedence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / 'report.json'
+            report.write_text('existing', encoding='utf-8')
+            result = subprocess.run(
+                [sys.executable, str(race.DEFAULT.with_name('race.py')),
+                 '--demo', '--fail-on-miss', '--out', str(report)],
+                capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(report.read_text(encoding='utf-8'), 'existing')
 
     def test_error_isolation(self):
         with patch('race.generate', side_effect=[OSError('offline'), ('14', 1, 2)]):

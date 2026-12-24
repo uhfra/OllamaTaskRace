@@ -58,7 +58,7 @@ python3 race.py --demo --answers --out example.json
 - PASS measures these checks only. Substring hits can be misleading. Review actual answers before choosing a model.
 - MEDIAN S includes request and model loading. GEN TOK/S uses eval_count divided by eval_duration in seconds, excluding prompt processing. Missing measurements show a dash. Medians include wrong answers but exclude failed requests.
 - Each task runs once, in file order, with temperature 0, seed 42 and a 512-token generation cap. Model caching, hardware, tokenizer and reasoning tokens affect results. Repeat with the order reversed before drawing conclusions.
-- Exit 2 means invalid input, a failed request or a report error. A wrong answer alone returns 0.
+- Exit 0 means the run completed without errors (wrong answers are allowed by default). Use `--fail-on-miss` to return 1 if any answer fails its check, for example `python3 race.py --demo --fail-on-miss` in CI. Invalid input, failed requests or report errors still return 2, even if there are also wrong answers.
 
 ## Contribute
 

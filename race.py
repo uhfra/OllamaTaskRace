@@ -108,6 +108,7 @@ def main():
     parser.add_argument('--tasks', type=Path)
     parser.add_argument('--out', type=Path, help='Create a new JSON report')
     parser.add_argument('--answers', action='store_true', help='Include model output in report')
+    parser.add_argument('--fail-on-miss', action='store_true', help='Return exit code 1 for wrong answers')
     args = parser.parse_args()
     if args.demo and (args.models or args.tasks):
         parser.error('Demo uses only bundled tasks and synthetic models')
@@ -138,7 +139,11 @@ def main():
                 json.dump({'demo': args.demo, 'results': rows}, file, indent=2)
         except OSError as exc:
             parser.error(str(exc))
-    return 2 if any('error' in r for r in rows) else 0
+    if any('error' in r for r in rows):
+        return 2
+    if args.fail_on_miss and any(not r['passed'] for r in rows):
+        return 1
+    return 0
 
 
 if __name__ == '__main__':
