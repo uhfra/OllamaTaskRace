@@ -21,6 +21,20 @@ class Tests(unittest.TestCase):
         self.assertTrue(race.matches(self.tasks[0], ' 14\n'))
         self.assertFalse(race.matches(self.tasks[0], '14 euros'))
 
+    def test_multilingual_dates(self):
+        path = race.DEFAULT.parent / 'examples' / 'dates.json'
+        tasks = race.validate(json.loads(path.read_text(encoding='utf-8')))
+        cases = [('date-es', '2031-03-07', '2031-07-03'),
+                 ('date-de', '2032-11-19', '19.11.2032'),
+                 ('date-fr', '2033-08-04', '2033-04-08')]
+        self.assertEqual(len(tasks), len(cases))
+        for task, (task_id, good, bad) in zip(tasks, cases):
+            with self.subTest(task_id=task_id):
+                self.assertEqual(task['id'], task_id)
+                self.assertTrue(race.matches(task, good))
+                self.assertFalse(race.matches(task, bad))
+                self.assertFalse(race.matches(task, 'Date: ' + good))
+
     def test_json_types(self):
         self.assertFalse(race.matches({'json': 1}, 'true'))
         self.assertTrue(race.matches({'json': {'a': 1, 'b': 2}}, '{"b":2,"a":1}'))

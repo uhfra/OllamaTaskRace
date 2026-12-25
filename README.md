@@ -45,6 +45,14 @@ Save this as my-tasks.json and pass `--tasks my-tasks.json` alongside model name
 
 Use a unique id and exactly one check. Exact trims surrounding answer whitespace. Contains checks all substrings ignoring case. JSON ignores object key order but preserves types, array order and differences such as 2 vs 2.0. Extra prose or Markdown fences fail JSON checks.
 
+Try the synthetic multilingual [date extraction task pack](examples/dates.json) with your installed models:
+
+```sh
+python3 race.py llama3.2:1b qwen2.5:3b --tasks examples/dates.json
+```
+
+It checks ISO dates extracted from Spanish, German and French sentences.
+
 ## Inspect a report
 
 Open the [viewer](https://uhfra.github.io/OllamaTaskRace/) or open `docs/index.html` offline. Select the JSON file produced by `--out` and filter for misses and errors. The file stays in your browser. To inspect individual responses, generate a fresh report with `--answers`. Keep that file private.
